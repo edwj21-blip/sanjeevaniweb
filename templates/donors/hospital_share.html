@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Hospital Location" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="mb-1">{% t "Hospital Location Confirmed" %}</h2>
+      <p class="sj-lead mb-0">{% t "Review the hospital details and share them with the donor via WhatsApp." %}</p>
+    </div>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+<div class="container pb-4" style="max-width:680px">
+  <div class="sj-card sj-card-body p-4">
+    <div class="info-row"><span class="k">{% t "Hospital Name" %}</span><strong class="text-end">{{ hospital.hospital_name }}</strong></div>
+    <div class="info-row"><span class="k">{% t "Address" %}</span><span class="text-end">{{ hospital.full_address }}</span></div>
+    <div class="info-row"><span class="k">{% t "Donor" %}</span><span>{{ req.donor_profile.get_display_name }}</span></div>
+
+    <div class="p-3 rounded-4 bg-grey mt-3">
+      <div class="small fw-semibold text-muted mb-1">{% t "Prepared WhatsApp Message" %}</div>
+      <pre class="small mb-0" style="white-space:pre-wrap;font-family:inherit">{{ whatsapp_preview }}</pre>
+    </div>
+
+    <div class="mt-3 d-grid gap-2">
+      <a class="btn btn-outline-sj" href="{{ hospital.google_maps_link }}" target="_blank" rel="noopener">
+        <i class="bi bi-map"></i> {% t "Open in Google Maps" %}
+      </a>
+      <a class="btn btn-sj-green btn-lg js-wa" id="waBtn" href="{{ whatsapp_url }}" target="_blank" rel="noopener"
+         data-sent-url="{% url 'core:mark_location_sent' req.id %}">
+        <i class="bi bi-whatsapp"></i> {% t "Share via WhatsApp" %}
+      </a>
+      <a class="btn btn-link text-muted" href="{% url 'core:hospital_select' req.id %}">{% t "Change Location" %}</a>
+    </div>
+    <p class="small text-muted mt-3 mb-0">
+      <i class="bi bi-info-circle"></i> {% t "WhatsApp opens with the prepared message for you to review. You must press Send yourself – messages are never sent automatically." %}
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('waBtn').addEventListener('click', function () {
+  window.SJ_post(this.dataset.sentUrl, {}).catch(function () {});
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% load sj %}
+{# Profile photo + ID document. Required on registration; optional replacement on edit_profile (`donor` is set). #}
+<div class="p-3 rounded-4 bg-grey mb-3">
+  <h6 class="mb-1"><i class="bi bi-person-bounding-box"></i> {% t "Profile Photo" %}
+    {% if required_uploads %}<span class="text-danger">*</span>{% else %}<span class="text-muted fw-normal small">({% t "optional" %})</span>{% endif %}
+  </h6>
+  <div class="d-flex align-items-center gap-3 flex-wrap mt-2">
+    <div>
+      <img id="id_profile_photo_preview" class="avatar-lg{% if not donor.has_profile_photo %} d-none{% endif %}" alt=""
+           {% if donor.has_profile_photo %}src="{% url 'core:my_profile_photo' %}?v={{ donor.updated_at|date:'U' }}"{% endif %}>
+      <span id="id_profile_photo_default" class="avatar-lg avatar-default{% if donor.has_profile_photo %} d-none{% endif %}"><i class="bi bi-person-fill"></i></span>
+    </div>
+    <div class="flex-grow-1" style="min-width:210px">
+      <label class="form-label small mb-1" for="id_profile_photo">{% if donor.has_profile_photo %}{% t "Replace photo" %}{% else %}{% t "Upload photo" %}{% endif %}</label>
+      {{ form.profile_photo }}
+      <div class="form-text">{% t "JPG, PNG or WebP, up to 5 MB." %}</div>
+      <div id="id_profile_photo_msg" class="field-error" role="alert"></div>
+      {% for e in form.profile_photo.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+      {% if donor.has_profile_photo %}
+      <div class="form-check mt-2">
+        {{ form.remove_profile_photo }}
+        <label class="form-check-label small" for="{{ form.remove_profile_photo.id_for_label }}">{% t "Remove my photo" %}</label>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="p-3 rounded-4 bg-grey mb-3">
+  <h6 class="mb-1"><i class="bi bi-shield-lock"></i> {% t "ID Proof Document" %}
+    {% if required_uploads %}<span class="text-danger">*</span>{% else %}<span class="text-muted fw-normal small">({% t "optional" %})</span>{% endif %}
+  </h6>
+  <p class="small text-muted mb-2">{% t "Stored privately. Only you and authorised administrators can open it. It is never shown in public search." %} {% t "Masked Aadhaar is accepted. Full ID numbers and biometric data are never saved." %}</p>
+  {% if donor.has_id_proof %}
+  <div class="small mb-2">
+    <i class="bi bi-check-circle-fill text-success"></i> {% t "ID document on file" %}
+    {% if donor.id_proof_uploaded_at %}<span class="text-muted">({{ donor.id_proof_uploaded_at|date:"d M Y" }})</span>{% endif %} ·
+    <a href="{% url 'core:my_id_proof' %}" target="_blank" rel="noopener noreferrer">{% t "View" %}</a>
+  </div>
+  {% endif %}
+  <label class="form-label small mb-1" for="id_id_proof">{% if donor.has_id_proof %}{% t "Replace document" %}{% else %}{% t "Upload document" %}{% endif %}</label>
+  {{ form.id_proof }}
+  <div class="form-text">{% t "PDF, JPG or PNG, up to 5 MB." %}</div>
+  <div id="id_id_proof_msg" class="field-error" role="alert"></div>
+  {% for e in form.id_proof.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+  <div id="id_id_proof_preview_wrap" class="d-none mt-2 d-flex align-items-center gap-2">
+    <img id="id_id_proof_preview" class="id-thumb d-none" alt="">
+    <span id="id_id_proof_name" class="small text-muted"></span>
+  </div>
+  {% if donor.has_id_proof %}
+  <div class="form-check mt-2">
+    {{ form.remove_id_proof }}
+    <label class="form-check-label small" for="{{ form.remove_id_proof.id_for_label }}">{% t "Remove my ID document" %}</label>
+  </div>
+  {% endif %}
+</div>

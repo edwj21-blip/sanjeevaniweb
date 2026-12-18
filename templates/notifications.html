@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load sj %}
+{% block title %}{% t "Notifications" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:720px">
+  <h3 class="mb-3">{% t "Notifications" %}</h3>
+  {% for n in notifications %}
+  <div class="sj-card sj-card-body mb-2">
+    <div class="d-flex justify-content-between"><strong>{{ n.title|tr }}</strong><span class="small text-muted">{{ n.created_at|date:"d M Y H:i" }}</span></div>
+    <div class="text-muted">{{ n.message|tr }}</div>
+  </div>
+  {% empty %}
+  <div class="sj-card sj-card-body text-center text-muted">{% t "No notifications yet." %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

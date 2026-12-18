@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block content %}
+
+<section class="sj-hero sj-hero-bg" style="--hero-church-url: url('{% static 'images/church-hero.jpg' %}');">
+  <div class="sj-hero-overlay" aria-hidden="true"></div>
+  <div class="container position-relative" style="z-index:2">
+    <div class="row align-items-center">
+      <div class="col-lg-7 col-xl-6 py-2">
+        <div class="sj-hero-kicker">
+          <i class="bi bi-heart-pulse-fill text-danger"></i>
+          {% t "Together for a Healthier Community" %}
+        </div>
+        <h1 class="sj-hero-title">SANJEEVANI</h1>
+        <div class="sj-hero-subbrand">{% t "BLOOD DONATION NETWORK" %}</div>
+        <p class="sj-hero-tagline-ml">ജീവൻ രക്ഷിക്കാം, പ്രതീക്ഷ പകരാം.</p>
+        <p class="sj-hero-motto">
+          <span class="accent-red">{% t "Every Drop" %}</span> {% t "Matters." %}
+          <span class="accent-red">{% t "Every Life" %}</span> {% t "Counts." %}
+        </p>
+        <p class="sj-hero-intro mb-4">{% t "A trusted platform to connect blood donors with people in need." %}</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'core:register' %}" class="btn btn-sj btn-lg shadow-sm">
+            <i class="bi bi-droplet-fill"></i> {% t "Register as Donor" %} <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="{% url 'core:donor_directory' %}" class="btn btn-sj-green btn-lg shadow-sm">
+            <i class="bi bi-search"></i> {% t "Find a Donor" %} <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sj-hero-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 64" preserveAspectRatio="none" focusable="false">
+      <path d="M0,22 C320,68 620,4 980,26 C1200,40 1350,18 1440,6 L1440,64 L0,64 Z" fill="#c62828"></path>
+      <path d="M0,38 C360,72 720,16 1080,38 C1260,48 1365,34 1440,24 L1440,64 L0,64 Z" fill="#ffffff"></path>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+  <div class="trust-strip">
+    <div class="row g-2 text-center text-md-start">
+      <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-heart-pulse-fill"></i><span>{% t "Donate Blood, Save Lives" %}</span></div></div>
+      <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-people-fill"></i><span>{% t "Build a Caring Community" %}</span></div></div>
+      <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-shield-check"></i><span>{% t "Safe & Reliable Network" %}</span></div></div>
+      <div class="col-6 col-lg-3"><div class="trust-item"><i class="bi bi-droplet-fill"></i><span>{% t "Together for a Better Tomorrow" %}</span></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="sj-section pb-2">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="action-card action-card-register">
+          <div>
+            <div class="action-icon-circle"><i class="bi bi-droplet-fill"></i></div>
+            <h3 class="mb-2">{% t "Register as Donor" %}</h3>
+            <p class="sj-lead mb-3">{% t "Join our growing community of life savers." %}</p>
+          </div>
+          <div>
+            <a href="{% url 'core:register' %}" class="btn btn-sj">
+              {% t "Register Now" %} <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="action-card action-card-search">
+          <div>
+            <div class="action-icon-circle"><i class="bi bi-search"></i></div>
+            <h3 class="mb-2">{% t "Find a Donor" %}</h3>
+            <p class="sj-lead mb-3">{% t "Search for available donors near you." %}</p>
+          </div>
+          <div>
+            <a href="{% url 'core:donor_directory' %}" class="btn btn-sj-blue">
+              {% t "Search Now" %} <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sj-section pb-2">
+  <div class="container">
+    <div class="sj-stats-banner">
+      <div class="row g-3 text-center">
+        <div class="col-6 col-md-3">
+          <div class="num">{{ stat_total }}</div>
+          <div class="lbl">{% t "Registered Donors" %}</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="num">{{ stat_available }}</div>
+          <div class="lbl">{% t "Available Donors" %}</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="num">{{ stat_unavailable }}</div>
+          <div class="lbl">{% t "Temporarily Unavailable" %}</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="num">{{ stat_districts }}</div>
+          <div class="lbl">{% t "Districts Covered" %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sj-section pb-0">
+  <div class="container">
+    <h2 class="sj-section-title text-center">{% t "Find by Blood Group" %}</h2>
+    <p class="text-center sj-lead mb-4">{% t "Select a blood group to see matching donors." %}</p>
+    <div class="row g-3 justify-content-center">
+      {% for bg in blood_groups %}
+      <div class="col-3 col-md-auto" style="min-width:90px">
+        <a class="bg-tile" href="{% url 'core:donor_directory' %}?blood_group={{ bg|urlencode }}">{{ bg|cut:"-" }}{% if "-" in bg %}−{% endif %}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sj-section bg-grey mt-4">
+  <div class="container">
+    <h2 class="sj-section-title text-center mb-4">{% t "How SANJEEVANI Works" %}</h2>
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="sj-card sj-card-body h-100">
+          <div class="step-num">1</div>
+          <h6>{% t "Search" %}</h6>
+          <p class="small text-muted mb-0">{% t "Find donors by blood group, district and locality." %}</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="sj-card sj-card-body h-100">
+          <div class="step-num">2</div>
+          <h6>{% t "Call & Record Outcome" %}</h6>
+          <p class="small text-muted mb-0">{% t "Call an available donor from your phone and record the call outcome." %}</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="sj-card sj-card-body h-100">
+          <div class="step-num">3</div>
+          <h6>{% t "Donor Confirms" %}</h6>
+          <p class="small text-muted mb-0">{% t "The donor independently confirms inside SANJEEVANI that they are willing." %}</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="sj-card sj-card-body h-100">
+          <div class="step-num">4</div>
+          <h6>{% t "Share Hospital" %}</h6>
+          <p class="small text-muted mb-0">{% t "Pick the hospital using Google Places and share the location via WhatsApp." %}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sj-section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <h2 class="sj-section-title mb-0">{% t "Recently Registered Donors" %}</h2>
+      <a href="{% url 'core:donor_directory' %}" class="fw-semibold">{% t "View all" %} →</a>
+    </div>
+    <div class="row g-3">
+      {% for donor in recent_donors %}
+      <div class="col-12 col-sm-6 col-lg-4">{% include "donors/_donor_card.html" with donor=donor %}</div>
+      {% empty %}
+      <div class="col-12"><div class="sj-card sj-card-body text-center text-muted">{% t "No donors registered yet." %}</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sj-section bg-grey">
+  <div class="container">
+    <h2 class="sj-section-title text-center mb-4">{% t "Kerala District Coverage" %}</h2>
+    <div class="row g-2">
+      {% for code, label in districts %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a class="sj-card sj-card-body py-2 d-flex justify-content-between align-items-center text-dark" href="{% url 'core:donor_directory' %}?district={{ code }}">
+          <span>{{ label|tr }}</span>
+          <span class="badge bg-light text-dark border">{% for c, n in district_counts.items %}{% if c == code %}{{ n }}{% endif %}{% endfor %}</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sj-section">
+  <div class="container">
+    <div class="sj-card sj-card-body p-4">
+      <div class="row g-4 align-items-center">
+        <div class="col-md-7">
+          <h2 class="sj-section-title">{% t "Trust & Community Commitment" %}</h2>
+          <p class="sj-lead mb-2">{% t "SANJEEVANI is a free, community-run platform that connects people who need blood with voluntary donors across Kerala." %}</p>
+          <p class="small text-muted mb-3">{% t "Donor phone numbers are never shown publicly. Only signed-in users can place a call, and donors always confirm independently before hospital details are shared." %}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'core:about' %}" class="btn btn-outline-sj btn-sm">{% t "Learn more" %}</a>
+            <a href="{% url 'core:privacy' %}" class="btn btn-outline-secondary btn-sm">{% t "Privacy Policy" %}</a>
+          </div>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <div class="p-3 rounded-4 bg-grey text-start">
+            <h6 class="mb-2"><i class="bi bi-telephone-fill text-danger"></i> {% t "Need Help?" %}</h6>
+            <p class="small text-muted mb-2">{% t "Reach our community coordinators anytime." %}</p>
+            <div class="small fw-semibold mb-1"><a href="tel:+919876543210">+91 98765 43210</a></div>
+            <div class="small fw-semibold"><a href="mailto:info@sanjeevani.kerala">info@sanjeevani.kerala</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

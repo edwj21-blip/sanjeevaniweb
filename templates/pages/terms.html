@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Terms of Use" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <h2 class="mb-0">{% t "Terms of Use" %}</h2>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+<div class="container pb-4" style="max-width:780px">
+  <div class="sj-card sj-card-body p-4">
+    <p>{% t "SANJEEVANI only connects people. Blood donation is voluntary and must never be paid for." %}</p>
+    <p>{% t "Donors must be at least 18 years old and must follow the eligibility advice of a qualified medical professional or blood bank." %}</p>
+    <p class="mb-0">{% t "Misuse of donor contact details is prohibited and may lead to account removal." %}</p>
+  </div>
+</div>
+{% endblock %}

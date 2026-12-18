@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: sanjeevani
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn sanjeevaniweb.wsgi:application --workers 2 --timeout 60"
+    healthCheckPath: "/health/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.1
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL_REQUIRE
+        value: "True"
+      - key: DB_POOLER_MODE
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_CLAIM_EMAIL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: sanjeevani-uploads
+      - key: UPLOADS_BACKEND
+        value: supabase
+      - key: OCR_ENABLED
+        value: "True"
+      - key: ADMIN_SESSION_AGE_SECONDS
+        value: "1800"
+      - key: RUN_JOBS_IN_REQUEST
+        value: "True"

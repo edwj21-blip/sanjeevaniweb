@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Call History & Requests" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="mb-1">{% t "Call History & Requests" %}</h2>
+      <p class="sj-lead mb-0">{% t "Track calls you made, record call outcomes, and coordinate hospital details once a donor confirms." %}</p>
+    </div>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+
+<div class="container pb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">{% t "Receiver Call History" %}</h5>
+    <a href="{% url 'core:donor_directory' %}" class="btn btn-sj btn-sm"><i class="bi bi-search"></i> {% t "Find a Donor" %}</a>
+  </div>
+  <div class="sj-card table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>{% t "Donor" %}</th>
+          <th>{% t "Blood Group" %}</th>
+          <th>{% t "Call Outcome" %}</th>
+          <th>{% t "Confirmation Status" %}</th>
+          <th>{% t "Date" %}</th>
+          <th class="text-end">{% t "Action" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for c in calls %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ c.donor_profile.get_display_name }}</div>
+            <div class="small text-muted">{{ c.donor_profile.locality }}, {{ c.donor_profile.district|dist_label }}</div>
+          </td>
+          <td><span class="blood-pill" style="font-size:.9rem">{{ c.donor_profile.blood_group }}</span></td>
+          <td>
+            {% if c.outcome %}
+              <span class="badge bg-light text-dark border">{{ c.get_outcome_display|tr }}</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">{% t "Awaiting call outcome" %}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if c.confirmation_request %}
+              {% with r=c.confirmation_request %}
+                {% if r.status == 'donor_confirmed' or r.status == 'hospital_selected' or r.status == 'location_sent' %}
+                  <span class="badge-avail">{{ r.get_status_display|tr }}</span>
+                {% elif r.status == 'donor_declined' %}
+                  <span class="badge-unavail">{{ r.get_status_display|tr }}</span>
+                {% else %}
+                  <span class="badge bg-light text-dark border">{{ r.get_status_display|tr }}</span>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <span class="small text-muted">–</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ c.created_at|date:"d M Y H:i" }}</td>
+          <td class="text-end">
+            {% if c.status == 'initiated' %}
+              <div class="dropdown d-inline-block">
+                <button class="btn btn-outline-sj btn-sm dropdown-toggle" data-bs-toggle="dropdown">{% t "Record Call Outcome" %}</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  {% for code, label in outcome_choices %}
+                  <li>
+                    <button type="button" class="dropdown-item js-inline-outcome"
+                            data-url="{% url 'core:api_call_outcome' c.id %}" data-outcome="{{ code }}">
+                      {{ label|tr }}
+                    </button>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% elif c.confirmation_request %}
+              {% with r=c.confirmation_request %}
+                {% if r.status == 'donor_confirmed' %}
+                  <a class="btn btn-sj btn-sm" href="{% url 'core:hospital_select' r.id %}">{% t "Select Hospital & Share Location" %}</a>
+                {% elif r.status == 'hospital_selected' or r.status == 'location_sent' %}
+                  <a class="btn btn-sj-green btn-sm" href="{% url 'core:hospital_share' r.id %}"><i class="bi bi-whatsapp"></i> {% t "Share via WhatsApp" %}</a>
+                {% endif %}
+              {% endwith %}
+            {% elif c.can_retry and c.donor_profile.is_available %}
+              <button type="button" class="btn btn-outline-sj btn-sm js-call-btn" data-url="{% url 'core:api_call_start' c.donor_profile.id %}">
+                <i class="bi bi-telephone-fill"></i> {% t "Call Again" %}
+              </button>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        {% if not requests %}
+        <tr><td colspan="6" class="text-center text-muted py-4">{% t "You have not contacted any donors yet." %}</td></tr>
+        {% endif %}
+      {% endfor %}
+
+      {% for r in requests %}
+        <tr>
+          <td>{{ r.donor_profile.get_display_name }}</td>
+          <td>{{ r.donor_profile.blood_group }}</td>
+          <td><span class="badge bg-light text-dark border">{% t "Donor verbally agreed" %}</span></td>
+          <td>
+            {% if r.status == 'donor_confirmed' or r.status == 'hospital_selected' or r.status == 'location_sent' %}
+              <span class="badge-avail">{{ r.get_status_display|tr }}</span>
+            {% elif r.status == 'donor_declined' %}
+              <span class="badge-unavail">{{ r.get_status_display|tr }}</span>
+            {% else %}
+              <span class="badge bg-light text-dark border">{{ r.get_status_display|tr }}</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ r.created_at|date:"d M Y H:i" }}</td>
+          <td class="text-end">
+            {% if r.status == 'donor_confirmed' %}
+              <a class="btn btn-sj btn-sm" href="{% url 'core:hospital_select' r.id %}">{% t "Select Hospital & Share Location" %}</a>
+            {% elif r.status == 'hospital_selected' or r.status == 'location_sent' %}
+              <a class="btn btn-sj-green btn-sm" href="{% url 'core:hospital_share' r.id %}">{% t "Hospital Location" %}</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

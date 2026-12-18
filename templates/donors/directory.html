@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Find a Donor" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="mb-1">{% t "Find Blood Donors" %}</h2>
+      <p class="sj-lead mb-0">{% t "All matching donors are shown. Donors who recently donated or paused availability are marked Temporarily unavailable." %}</p>
+    </div>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+
+<div class="container pb-4">
+  {% if rate_limited %}
+  <div class="alert alert-danger">{% t "Too many search requests in a short time. Please wait a minute and try again." %}</div>
+  {% endif %}
+
+  <form method="get" class="sj-card sj-card-body mb-4">
+    <div class="row g-2">
+      <div class="col-6 col-md-2"><label class="form-label">{% t "Blood Group" %}</label>{{ form.blood_group }}</div>
+      <div class="col-6 col-md-2"><label class="form-label">{% t "District" %}</label>{{ form.district }}</div>
+      <div class="col-6 col-md-2"><label class="form-label">{% t "Location / Locality" %}</label>{{ form.locality }}</div>
+      <div class="col-6 col-md-2"><label class="form-label">{% t "Donor Name" %}</label>{{ form.name }}</div>
+      <div class="col-6 col-md-2"><label class="form-label">{% t "Availability" %}</label>{{ form.availability }}</div>
+      <div class="col-6 col-md-2 d-flex align-items-end gap-2">
+        <button class="btn btn-sj flex-fill"><i class="bi bi-search"></i> {% t "Search" %}</button>
+        <a href="{% url 'core:donor_directory' %}" class="btn btn-outline-secondary" aria-label="{% t 'Reset' %}"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </form>
+
+  {% if not user.is_authenticated %}
+  <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="small mb-0">{% t "Receivers can search freely without registering as a donor. Sign in with a quick receiver account to call donors and record call outcomes." %}</span>
+    <div class="d-flex gap-2">
+      <a href="{% url 'core:signup' %}" class="btn btn-sj-blue btn-sm">{% t "Create a receiver account" %}</a>
+      <a href="{% url 'core:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-sj btn-sm">{% t "Login" %}</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <p class="text-muted">{{ total }} {% t "donors found" %}</p>
+  <div class="row g-3">
+    {% for donor in page %}
+    <div class="col-12 col-sm-6 col-lg-4">{% include "donors/_donor_card.html" with donor=donor %}</div>
+    {% empty %}
+    <div class="col-12"><div class="sj-card sj-card-body text-center text-muted py-5">{% t "No donors match your search." %}</div></div>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+  <nav class="mt-4"><ul class="pagination justify-content-center">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page.previous_page_number }}">«</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ page.next_page_number }}">»</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}

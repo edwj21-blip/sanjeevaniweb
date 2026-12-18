@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Privacy Policy" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <h2 class="mb-0">{% t "Privacy Policy" %}</h2>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+<div class="container pb-4" style="max-width:780px">
+  <div class="sj-card sj-card-body p-4">
+    <p>{% t "We collect only what is needed to connect donors with people in need: name, mobile number, date of birth, blood group, district, locality, address and donation dates." %}</p>
+    <p>{% t "Your date of birth and full mobile number are never shown in the public donor search. Your mobile number is shared only with a signed-in person who calls you, and with a receiver after you confirm you are willing to donate." %}</p>
+    <p class="mb-0">{% t "You can hide your profile from search, turn off reminders, or ask the administrator to correct your details at any time." %}</p>
+  </div>
+</div>
+{% endblock %}

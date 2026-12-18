@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | SANJEEVANI Admin{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32.png' %}">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon-180.png' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" style="display:flex;align-items:center;gap:10px;">
+  <img src="{% static 'images/logo-emblem.png' %}" alt="" style="height:32px;width:32px;border-radius:50%;background:#fff;padding:1px;">
+  <a href="{% url 'admin:index' %}">SANJEEVANI Administration</a>
+</div>
+{% endblock %}

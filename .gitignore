@@ -1,0 +1,12 @@
+.env
+db.sqlite3
+__pycache__/
+*.pyc
+media/
+staticfiles/
+private_uploads/
+ 
+venv/ 
+*.bak 
+*.before-fix 
+*.before-paste 

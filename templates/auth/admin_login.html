@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load sj %}
+{% block title %}{% t "Admin Login" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:460px">
+  <div class="sj-card sj-card-body p-4">
+    <div class="mb-3">
+      <div class="small text-muted mb-1">{% t "Login as" %}</div>
+      <div class="btn-group w-100" role="group" aria-label="{% t 'Login as' %}">
+        <a href="{% url 'core:login' %}" class="btn btn-outline-secondary btn-sm">{% t "Donor / Receiver" %}</a>
+        <a href="{% url 'core:admin_login' %}" class="btn btn-sj btn-sm" aria-current="page">{% t "Admin" %}</a>
+      </div>
+    </div>
+    <h3 class="mb-1">{% t "Admin Login" %}</h3>
+    <p class="sj-lead">{% t "Authorized staff sign-in for SANJEEVANI management." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% t "Username" as l %}{% include "_field.html" with field=form.username label=l %}
+      {% t "Password" as l %}{% include "_field.html" with field=form.password label=l %}
+      <button class="btn btn-sj btn-lg w-100">{% t "Admin Login" %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

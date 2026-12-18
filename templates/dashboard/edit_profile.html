@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Edit Profile" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="mb-1">{% t "Edit Profile" %}</h2>
+      <p class="sj-lead mb-0">{% t "Keep your donor profile accurate. Availability during recovery is calculated automatically." %}</p>
+    </div>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+<div class="container pb-4" style="max-width:680px">
+  <div class="sj-card sj-card-body p-4">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% t "Full Name" as l %}{% include "_field.html" with field=form.full_name label=l %}
+      {% t "Date of Birth" as l %}{% include "_field.html" with field=form.date_of_birth label=l %}
+      <div id="dobLive" class="dob-live" aria-live="polite" style="margin-top:-.8rem;margin-bottom:1rem"></div>
+      <div class="row">
+        <div class="col-md-4">{% t "Blood Group" as l %}{% include "_field.html" with field=form.blood_group label=l %}</div>
+        <div class="col-md-4">{% t "District" as l %}{% include "_field.html" with field=form.district label=l %}</div>
+        <div class="col-md-4">{% t "Location / Locality" as l %}{% include "_field.html" with field=form.locality label=l %}</div>
+      </div>
+      {% t "Address" as l %}{% include "_field.html" with field=form.address label=l %}
+      {% include "_upload_fields.html" %}
+      {% t "I confirm that I am in good health and meet the blood donation eligibility conditions." as l %}{% include "_check.html" with field=form.health_declaration label=l %}
+      {% t "Show my profile in the public donor search" as l %}{% include "_check.html" with field=form.show_in_directory label=l %}
+      {% t "I consent to be contacted by people who need blood." as l %}{% include "_check.html" with field=form.share_contact label=l %}
+      {% t "Show my last donation date publicly" as l %}{% include "_check.html" with field=form.show_last_donation_date label=l %}
+      <button class="btn btn-sj btn-lg w-100 mt-3">{% t "Save" %}</button>
+      <a href="{% url 'core:donor_dashboard' %}" class="btn btn-link w-100">{% t "Cancel" %}</a>
+    </form>
+  </div>
+</div>
+{% include "_upload_scripts.html" %}
+{% endblock %}

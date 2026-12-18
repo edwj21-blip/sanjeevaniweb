@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Select Hospital" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="mb-1">{% t "Select Hospital & Share Location" %}</h2>
+      <p class="sj-lead mb-0">{% t "Donor" %}: <strong>{{ req.donor_profile.get_display_name }}</strong> ({{ req.donor_profile.blood_group }})</p>
+    </div>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+
+<div class="container pb-4"
+     id="hospitalApp"
+     data-save-url="{% url 'core:api_hospital_save' req.id %}"
+     {% if maps_key %}data-has-key="1"{% endif %}
+     {% if hospital %}data-name="{{ hospital.hospital_name }}" data-address="{{ hospital.full_address }}" data-lat="{{ hospital.latitude|stringformat:'s' }}" data-lng="{{ hospital.longitude|stringformat:'s' }}" data-place-id="{{ hospital.place_id }}"{% endif %}>
+
+  <div id="hospMsg" class="alert d-none"></div>
+  <div id="manualNote" class="alert alert-warning d-none">{% t "The map is unavailable. Enter the hospital name, address and coordinates manually below." %}</div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="autocomplete-wrap mb-2">
+        <div class="input-group">
+          <input id="hSearch" type="search" class="form-control" autocomplete="off"
+                 placeholder="{% t 'Type hospital name to see Google Places suggestions' %}"
+                 aria-label="{% t 'Search Hospital' %}">
+          <button class="btn btn-sj" id="hSearchBtn" type="button"><i class="bi bi-search"></i> {% t "Search Hospital" %}</button>
+        </div>
+        <div id="autocompleteList" class="autocomplete-list d-none" role="listbox" aria-label="{% t 'Hospital suggestions' %}"></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <button class="btn btn-outline-sj btn-sm" id="hNearbyBtn" type="button"><i class="bi bi-geo-alt-fill"></i> {% t "Search Nearby Hospitals" %}</button>
+        <span class="small text-muted">{% t "Start typing a hospital name and select it from the suggestions." %}</span>
+      </div>
+      <div id="map" role="application" aria-label="Google Map"></div>
+      <p class="small text-muted mt-2 mb-0">{% t "Drag the marker or tap the map to adjust the location." %}</p>
+    </div>
+
+    <div class="col-lg-5">
+      <div id="results" class="mb-3" style="max-height:220px;overflow:auto"></div>
+      <div class="sj-card sj-card-body">
+        <h5 class="mb-3">{% t "Selected hospital" %}</h5>
+        <div class="mb-2">
+          <label class="form-label small">{% t "Hospital Name" %}</label>
+          <input id="hName" class="form-control">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">{% t "Full Address" %}</label>
+          <textarea id="hAddress" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small d-block">{% t "Google Maps Link" %}</label>
+          <a id="hMapsLink" href="#" target="_blank" rel="noopener" class="small text-break d-none"></a>
+        </div>
+        <div id="manualCoordsWrap" class="row g-2 mb-3 d-none">
+          <div class="col-6"><label class="form-label small">{% t "Latitude" %}</label><input id="hLat" class="form-control" inputmode="decimal"></div>
+          <div class="col-6"><label class="form-label small">{% t "Longitude" %}</label><input id="hLng" class="form-control" inputmode="decimal"></div>
+        </div>
+        <button class="btn btn-sj btn-lg w-100" id="confirmBtn" type="button" disabled>
+          <i class="bi bi-check2-circle"></i> {% t "Confirm Location" %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script id="hospitalI18n" type="application/json">{"noResults":"{% tjs 'No hospitals found. Try a different search.' %}","searching":"{% tjs 'Searching…' %}","apiError":"{% tjs 'Google Maps could not complete the request. You can enter the details manually.' %}","noGeo":"{% tjs 'Your location is not available. Search by name instead.' %}","incomplete":"{% tjs 'Please provide the hospital name, address and a valid location.' %}","authFail":"{% tjs 'Google Maps could not be authorised (check the API key and billing). You can enter the details manually.' %}","noKey":"{% tjs 'Google Maps is not configured on this server. You can enter the details manually.' %}"}</script>
+<script src="{% static 'js/hospital.js' %}"></script>
+{% if maps_key %}
+<script async src="https://maps.googleapis.com/maps/api/js?key={{ maps_key }}&loading=async&callback=initHospitalMap&v=weekly&language={{ LANGUAGE_CODE|default:'en' }}&region=IN"></script>
+{% endif %}
+{% endblock %}

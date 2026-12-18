@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Donor Dashboard" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3 flex-wrap">
+    <div>
+      <h2 class="mb-1">{{ donor.user.get_full_name|default:donor.user.username }}</h2>
+      <p class="sj-lead mb-0">{% t "Donor Dashboard" %} · <strong class="text-danger">{{ donor.blood_group }}</strong></p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a href="{% url 'core:logout' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right"></i> {% t "Logout" %}</a>
+      <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+    </div>
+  </div>
+</div>
+
+<div class="container pb-4">
+  {% if needs_dob %}
+  <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span>{% t "Please add your date of birth. Donors without a verified age (18+) are not shown in the public search." %}</span>
+    <a href="{% url 'core:edit_profile' %}" class="btn btn-sj btn-sm">{% t "Add date of birth" %}</a>
+  </div>
+  {% endif %}
+  {% if donor.eligibility_hold %}
+  <div class="alert alert-info">{% t "An eligibility restriction is currently applied to your profile by the administrator. You will stay Unavailable until it is lifted." %}</div>
+  {% endif %}
+
+  {% if pending_requests %}
+  <div class="mb-4">
+    {% for req in pending_requests %}
+    <div class="sj-card sj-card-body border-danger mb-2" style="background:var(--sj-red-pale)">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <span class="badge bg-danger mb-1">{% t "Pending Confirmation Request" %}</span>
+          <h5 class="mb-1">{% t "Blood Donation Request" %}</h5>
+          <p class="small mb-0">
+            {% t "Someone has contacted you regarding blood donation. Please confirm your willingness below." %}
+            <span class="text-muted">({{ req.created_at|date:"d M Y, H:i" }})</span>
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sj-green js-inline-respond"
+                  data-url="{% url 'core:api_respond' req.id %}" data-action="accept"
+                  {% if not donor.is_available %}disabled{% endif %}>
+            <i class="bi bi-check-circle-fill"></i> {% t "YES – I am willing to donate" %}
+          </button>
+          <button type="button" class="btn btn-outline-danger bg-white js-inline-respond"
+                  data-url="{% url 'core:api_respond' req.id %}" data-action="decline">
+            <i class="bi bi-x-circle"></i> {% t "NO – I am unavailable" %}
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="status-banner {% if donor.is_available %}avail{% else %}unavail{% endif %} mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      {% if donor.is_available %}
+        <span class="badge-avail fs-6"><i class="bi bi-check-circle-fill"></i> {% t "Available" %}</span>
+        <div class="small mt-1">{% t "You are visible as Available in donor searches. Your status updates automatically from your donation history." %}</div>
+      {% else %}
+        <span class="badge-unavail fs-6"><i class="bi bi-x-circle-fill"></i> {% t "Temporarily unavailable" %}</span>
+        <div class="small mt-1">
+          {% if eligibility_reason == 'waiting' and donor.next_eligible_date %}
+            {% t "You will become Available again automatically after your 3-month recovery period." %}
+          {% else %}
+            {% t "Your status will update automatically when the conditions are met." %}
+          {% endif %}
+        </div>
+        {% if donor.next_eligible_date and eligibility_reason == 'waiting' %}
+        <div class="mt-2 fw-semibold"><i class="bi bi-calendar-event"></i> {% t "Next eligible donation date" %}: <span class="text-danger">{{ donor.next_eligible_date|date:"d M Y" }}</span></div>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <a href="{% url 'core:donation_update' %}" class="btn btn-sj btn-sm"><i class="bi bi-droplet-fill"></i> {% t "Update Donation Date" %}</a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="sj-card sj-card-body h-100">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          {% if donor.has_profile_photo %}
+            <img class="avatar-md" alt="" src="{% url 'core:my_profile_photo' %}?v={{ donor.updated_at|date:'U' }}">
+          {% else %}
+            <span class="avatar-md avatar-default" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+          {% endif %}
+          <h5 class="mb-0">{% t "Profile Information" %}</h5>
+        </div>
+        <div class="info-row"><span class="k">{% t "Donor Name" %}</span><strong>{{ donor.user.get_full_name }}</strong></div>
+        <div class="info-row"><span class="k">{% t "Mobile Number" %}</span><span>{{ donor.mobile }}</span></div>
+        <div class="info-row"><span class="k">{% t "Email" %}</span><span>{{ donor.user.email|default:"–" }}</span></div>
+        <div class="info-row"><span class="k">{% t "Age" %}</span><span>{% if donor.age is not None %}{{ donor.age }}{% else %}–{% endif %}</span></div>
+        <div class="info-row"><span class="k">{% t "Blood Group" %}</span><strong class="text-danger">{{ donor.blood_group }}</strong></div>
+        <div class="info-row"><span class="k">{% t "District" %}</span><span>{{ donor.district|dist_label }}</span></div>
+        <div class="info-row"><span class="k">{% t "Location / Locality" %}</span><span>{{ donor.locality }}</span></div>
+        <div class="info-row"><span class="k">{% t "Address" %}</span><span class="text-end">{{ donor.address|default:"–" }}</span></div>
+        <div class="info-row"><span class="k">{% t "Donation History" %}</span><span>{{ donor.get_donation_history_choice_display|tr }}</span></div>
+        <div class="info-row"><span class="k">{% t "Last Donation Date" %}</span><span>{% if donor.last_donation_date %}{{ donor.last_donation_date|date:"d M Y" }}{% else %}–{% endif %}</span></div>
+        <div class="info-row"><span class="k">{% t "Estimated Next Eligible Date" %}</span><span>{% if donor.next_eligible_date %}{{ donor.next_eligible_date|date:"d M Y" }}{% else %}–{% endif %}</span></div>
+        <div class="info-row"><span class="k">{% t "ID Proof Document" %}</span>
+          <span>{% if donor.has_id_proof %}<i class="bi bi-check-circle-fill text-success"></i> {% t "Uploaded" %} · <a href="{% url 'core:my_id_proof' %}" target="_blank" rel="noopener noreferrer">{% t "View" %}</a>{% else %}<span class="text-muted">{% t "Not uploaded" %}</span>{% endif %}</span>
+        </div>
+        {% if donor.registration_code %}
+        <div class="info-row"><span class="k">{% t "Registration ID" %}</span><strong>{{ donor.registration_code }}</strong></div>
+        {% endif %}
+        <div class="info-row"><span class="k">{% t "Document Check" %}</span>
+          <span>{{ donor.get_verification_status_display|tr }}{% if donor.verification_checked_at %} <span class="small text-muted">({{ donor.verification_checked_at|date:"d M Y, H:i" }})</span>{% endif %}</span>
+        </div>
+        {% if next_reminder %}<div class="info-row"><span class="k">{% t "Reminder scheduled for" %}</span><span>{{ next_reminder.remind_on|date:"d M Y" }}</span></div>{% endif %}
+        <p class="small text-muted mt-2 mb-0">
+          <i class="bi bi-info-circle"></i> {% t "Estimated next eligible date is calculated as last donation date + 3 calendar months. This is an estimate only; the hospital or blood bank must determine actual medical eligibility." %}
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a class="btn btn-outline-sj btn-sm" href="{% url 'core:edit_profile' %}"><i class="bi bi-pencil"></i> {% t "Edit Profile" %}</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'core:notification_settings' %}"><i class="bi bi-bell"></i> {% t "Notification Settings" %}</a>
+          {% if recognized_donor and recognized_donor.id == donor.id %}
+          <form method="post" action="{% url 'core:revoke_device' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm">{% t "Revoke this device" %}</button>
+          </form>
+          {% endif %}
+        </div>
+        <p class="small text-muted mt-2 mb-0">{% t "Active recognised devices" %}: {{ active_device_tokens }}. {% t "On shared devices, revoke recognition when finished. If browser cookies are cleared, log in with your mobile number and password to recover access." %}</p>
+      </div>
+    </div>
+    <div class="col-lg-6 d-flex flex-column gap-4">
+      <div class="sj-card sj-card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">{% t "Donation History" %}</h5>
+          <a href="{% url 'core:donation_history' %}" class="small">{% t "View Donation History" %} →</a>
+        </div>
+        {% for r in history %}
+          <div class="info-row"><span>{{ r.donation_date|date:"d M Y" }}</span><span class="text-muted">{{ r.get_donation_type_display|tr }}</span></div>
+        {% empty %}
+          <p class="text-muted mb-0">{% t "No donations recorded yet." %}</p>
+        {% endfor %}
+      </div>
+
+      <div class="sj-card sj-card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">{% t "Notification History" %}</h5>
+          <a href="{% url 'core:notifications' %}" class="small">{% t "View all" %} →</a>
+        </div>
+        {% for n in recent_notifications %}
+          <div class="info-row">
+            <div>
+              <div class="fw-semibold small">{{ n.title|tr }}</div>
+              <div class="small text-muted">{{ n.message|tr }}</div>
+            </div>
+            <span class="small text-muted text-nowrap">{{ n.created_at|date:"d M" }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">{% t "No notifications yet." %}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

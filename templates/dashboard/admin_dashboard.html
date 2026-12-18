@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Admin Dashboard" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h2 class="mb-1">{% t "Admin Dashboard" %}</h2>
+      <p class="sj-lead mb-0">{% t "Manage donor accounts, review call outcomes, confirmation requests, and audit logs." %}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-sj btn-sm" href="{% url 'core:admin_activity_log' %}">{% t "Activity Log" %}</a>
+      <a class="btn btn-outline-sj btn-sm" href="/admin/core/eligibilitysettings/">{% t "Eligibility Settings" %}</a>
+      <a class="btn btn-outline-sj btn-sm" href="/admin/core/donorprofile/">{% t "Donor Records" %}</a>
+      <a class="btn btn-outline-sj btn-sm" href="/admin/core/callrecord/">{% t "Call Outcomes" %}</a>
+      <a class="btn btn-outline-sj btn-sm" href="/admin/core/donorcontactrequest/">{% t "Confirmation Requests" %}</a>
+      <form method="post" action="{% url 'core:admin_logout' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right"></i> {% t "Admin Logout" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-4">
+  {% if not cfg.is_validated %}
+  <div class="alert alert-warning">{% t "The donation interval has not been confirmed by a medical authority yet. Set who validated it in Eligibility Settings." %}
+    ({{ cfg.whole_blood_interval_days }} {% t "days" %})</div>
+  {% endif %}
+  {% if missing_dob %}<div class="alert alert-info">{{ missing_dob }} {% t "donor(s) have no date of birth on file and are hidden from public search until they add it." %}</div>{% endif %}
+
+  <div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num">{{ total }}</div><div class="lbl">{% t "Total Registered Donors" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-success">{{ available }}</div><div class="lbl">{% t "Available Donors" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-danger">{{ unavailable }}</div><div class="lbl">{% t "Unavailable Donors" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-secondary">{{ disabled_count }}</div><div class="lbl">{% t "Disabled Accounts" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num">{{ total_calls }}</div><div class="lbl">{% t "Total Calls" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-success">{{ confirmed_requests }}</div><div class="lbl">{% t "Confirmed Donations" %}</div></div></div>
+  </div>
+
+  <!-- Added registration & OCR matching metrics -->
+  <div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num">{{ reg_attempts_total }}</div><div class="lbl">{% t "Registration Checks" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-success">{{ matched_donors_count }}</div><div class="lbl">{% t "Details matched" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-secondary">{{ legacy_donors_count }}</div><div class="lbl">{% t "Not checked" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-danger">{{ reg_rejected_count }}</div><div class="lbl">{% t "Rejected Checks" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-warning">{{ reg_upload_failed_count }}</div><div class="lbl">{% t "Upload Failures" %}</div></div></div>
+    <div class="col-6 col-md-2"><div class="sj-card stat"><div class="num text-info">{{ reg_ocr_unavailable_count }}</div><div class="lbl">{% t "OCR Unavailable" %}</div></div></div>
+  </div>
+
+  <!-- Search & filter donors -->
+  <form class="sj-card sj-card-body mb-4" method="get">
+    <div class="row g-2">
+      <div class="col-md-4">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="{% t 'Search donors by name, mobile or locality' %}">
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="blood_group" class="form-select">
+          <option value="">{% t "Blood Group" %}</option>
+          {% for bg in blood_groups %}
+          <option value="{{ bg }}" {% if bg_filter == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="district" class="form-select">
+          <option value="">{% t "District" %}</option>
+          {% for code, label in districts %}
+          <option value="{{ code }}" {% if district_filter == code %}selected{% endif %}>{{ label|tr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="status" class="form-select">
+          <option value="">{% t "All" %}</option>
+          <option value="available" {% if status_filter == 'available' %}selected{% endif %}>{% t "Available" %}</option>
+          <option value="unavailable" {% if status_filter == 'unavailable' %}selected{% endif %}>{% t "Unavailable" %}</option>
+          <option value="disabled" {% if status_filter == 'disabled' %}selected{% endif %}>{% t "Disabled" %}</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <button class="btn btn-sj flex-fill">{% t "Search" %}</button>
+        <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-secondary" aria-label="{% t 'Reset' %}"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Donor management table -->
+  <div class="sj-card table-responsive mb-4">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>{% t "Donor Name" %}</th>
+          <th>{% t "Mobile Number" %}</th>
+          <th>{% t "Blood Group" %}</th>
+          <th>{% t "District" %}</th>
+          <th>{% t "Availability" %}</th>
+          <th>{% t "Account" %}</th>
+          <th class="text-end">{% t "Action" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for d in found %}
+        <tr>
+          <td>{{ d.user.get_full_name }}
+            {% if perms.core.view_donorprofile %}
+              {% if d.has_profile_photo %}<a href="{% url 'core:staff_donor_photo' d.id %}" target="_blank" rel="noopener noreferrer" class="ms-1" title="{% t 'Profile Photo' %}"><i class="bi bi-person-bounding-box"></i></a>{% endif %}
+              {% if d.has_id_proof %}<a href="{% url 'core:staff_donor_id_proof' d.id %}" target="_blank" rel="noopener noreferrer" class="ms-1" title="{% t 'ID Proof Document' %}"><i class="bi bi-shield-lock"></i></a>{% endif %}
+            {% endif %}
+          </td>
+          <td>{{ d.mobile }}</td>
+          <td><strong>{{ d.blood_group }}</strong></td>
+          <td>{{ d.district|dist_label }} · {{ d.locality }}</td>
+          <td>
+            {% if d.is_available %}<span class="badge-avail">{% t "Available" %}</span>
+            {% else %}<span class="badge-unavail">{% t "Unavailable" %}</span>{% endif %}
+            {% if d.eligibility_hold %}<span class="badge bg-warning text-dark">{% t "Hold" %}</span>{% endif %}
+          </td>
+          <td>
+            {% if d.is_active %}<span class="badge bg-success-subtle text-success">{% t "Active" %}</span>
+            {% else %}<span class="badge bg-secondary">{% t "Disabled" %}</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'core:admin_donor_action' d.id %}" class="d-inline-flex gap-1 flex-wrap justify-content-end">
+              {% csrf_token %}
+              {% if d.is_active %}
+                <button name="action" value="disable" class="btn btn-outline-danger btn-sm">{% t "Disable" %}</button>
+              {% else %}
+                <button name="action" value="reactivate" class="btn btn-sj-green btn-sm">{% t "Reactivate" %}</button>
+              {% endif %}
+              {% if d.eligibility_hold %}
+                <button name="action" value="unhold" class="btn btn-outline-secondary btn-sm">{% t "Remove Hold" %}</button>
+              {% else %}
+                <button name="action" value="hold" class="btn btn-outline-warning btn-sm">{% t "Hold" %}</button>
+              {% endif %}
+              <a href="/admin/core/donorprofile/{{ d.id }}/change/" class="btn btn-outline-secondary btn-sm">{% t "Edit" %}</a>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-muted text-center py-3">{% t "No donors match your search." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Stats & Reports -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-4"><div class="sj-card table-responsive h-100"><table class="table mb-0">
+      <thead class="table-light"><tr><th>{% t "Blood Group" %}</th><th>{% t "Total" %}</th><th>{% t "Available" %}</th></tr></thead>
+      {% for b in blood_stats %}<tr><td>{{ b.blood_group }}</td><td>{{ b.total }}</td><td>{{ b.available }}</td></tr>{% endfor %}
+    </table></div></div>
+    <div class="col-md-4"><div class="sj-card table-responsive h-100"><table class="table mb-0">
+      <thead class="table-light"><tr><th>{% t "District" %}</th><th>{% t "Total" %}</th><th>{% t "Available" %}</th></tr></thead>
+      {% for d in district_stats %}<tr><td>{{ d.district|dist_label }}</td><td>{{ d.total }}</td><td>{{ d.available }}</td></tr>{% endfor %}
+    </table></div></div>
+    <div class="col-md-4"><div class="sj-card table-responsive h-100"><table class="table mb-0">
+      <thead class="table-light"><tr><th>{% t "Call Outcome" %}</th><th>{% t "Total" %}</th></tr></thead>
+      {% for o in call_outcome_stats %}
+        <tr>
+          <td>{{ o.outcome }}</td>
+          <td>{{ o.n }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="2" class="text-muted text-center">–</td></tr>
+      {% endfor %}
+    </table></div></div>
+  </div>
+
+  <!-- Suspicious Activity & Duplicates -->
+  {% if high_volume_callers or abuse_reports or dup_groups %}
+  <div class="row g-4 mb-4">
+    {% if high_volume_callers %}
+    <div class="col-md-4">
+      <h6><i class="bi bi-exclamation-triangle-fill text-warning"></i> {% t "High Call Volume (24h)" %}</h6>
+      <div class="sj-card sj-card-body small">
+        {% for c in high_volume_callers %}<div class="info-row"><span>{{ c.receiver__first_name|default:c.receiver__username }} ({{ c.receiver__username }})</span><strong>{{ c.n }}</strong></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% if abuse_reports %}
+    <div class="col-md-4">
+      <h6><i class="bi bi-flag-fill text-danger"></i> {% t "Open Abuse Reports" %}</h6>
+      <div class="sj-card sj-card-body small">
+        {% for ar in abuse_reports %}<div class="info-row"><span>{{ ar.reported_donor.get_display_name }}</span><span class="text-muted">{{ ar.reason|truncatechars:40 }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% if dup_groups %}
+    <div class="col-md-4">
+      <h6>{% t "Possible duplicate donors" %}</h6>
+      <div class="sj-card sj-card-body small">
+        {% for g in dup_groups %}<div class="info-row"><span>{{ g.user__first_name }} {{ g.user__last_name }} ({{ g.date_of_birth|date:"d M Y" }})</span><strong>{{ g.n }}</strong></div>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <h6>{% t "Recent Call Outcomes" %}</h6>
+      <div class="sj-card sj-card-body small">
+        {% for c in recent_calls %}<div class="info-row"><span>{{ c.receiver.username }} → {{ c.donor_profile.get_display_name }}</span><span class="text-muted">{% if c.outcome %}{{ c.get_outcome_display|tr }}{% else %}{{ c.get_status_display|tr }}{% endif %}</span></div>{% empty %}–{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <h6>{% t "Recent confirmation records" %}</h6>
+      <div class="sj-card sj-card-body small">
+        {% for r in requests %}<div class="info-row"><span>{{ r.donor_profile.get_display_name }}</span><span class="text-muted">{{ r.get_status_display|tr }}</span></div>{% empty %}–{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <h6>{% t "Recent donations" %}</h6>
+      <div class="sj-card sj-card-body small">
+        {% for r in recent_donations %}<div class="info-row"><span>{{ r.donor.get_display_name }}</span><span class="text-muted">{{ r.donation_date|date:"d M Y" }}</span></div>{% empty %}–{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <h6><i class="bi bi-file-earmark-check"></i> {% t "Recent Document Matching Attempts" %}</h6>
+  <div class="sj-card table-responsive mb-4">
+    <table class="table table-sm mb-0 small">
+      <thead class="table-light"><tr><th>{% t "Date" %}</th><th>{% t "Registration ID" %}</th><th>{% t "Status" %}</th><th>{% t "Reason" %}</th></tr></thead>
+      <tbody>
+      {% for a in recent_attempts %}
+        <tr>
+          <td class="text-muted text-nowrap">{{ a.created_at|date:"d M Y H:i" }}</td>
+          <td>{{ a.registration_code|default:"–" }}</td>
+          <td><span class="badge bg-light text-dark border">{{ a.get_outcome_display|tr }}</span></td>
+          <td>{{ a.reason_message|truncatechars:100 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">–</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h6><i class="bi bi-journal-text"></i> {% t "Audit Logs" %}</h6>
+  <div class="sj-card table-responsive">
+    <table class="table table-sm mb-0 small">
+      <thead class="table-light"><tr><th>{% t "Date" %}</th><th>{% t "User" %}</th><th>{% t "Action" %}</th><th>{% t "Details" %}</th><th>IP</th></tr></thead>
+      <tbody>
+      {% for log in audit_logs %}
+        <tr>
+          <td class="text-muted text-nowrap">{{ log.created_at|date:"d M Y H:i" }}</td>
+          <td>{{ log.user.username|default:"–" }}</td>
+          <td><span class="badge bg-light text-dark border">{{ log.action }}</span></td>
+          <td>{{ log.description|truncatechars:80 }}</td>
+          <td class="text-muted">{{ log.ip_address|default:"–" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">–</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load sj %}
+{% block title %}{% t "Login" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:460px">
+  <div class="sj-card sj-card-body p-4">
+    <div class="mb-3">
+      <div class="small text-muted mb-1">{% t "Login as" %}</div>
+      <div class="btn-group w-100" role="group" aria-label="{% t 'Login as' %}">
+        <a href="{% url 'core:login' %}" class="btn btn-sj btn-sm" aria-current="page">{% t "Donor / Receiver" %}</a>
+        <a href="{% url 'core:admin_login' %}" class="btn btn-outline-secondary btn-sm">{% t "Admin" %}</a>
+      </div>
+    </div>
+    <h3 class="mb-1">{% t "Login" %}</h3>
+    <p class="sj-lead">{% t "Log in with your mobile number." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% t "Mobile Number" as l %}{% include "_field.html" with field=form.mobile label=l %}
+      {% t "Password" as l %}{% include "_field.html" with field=form.password label=l %}
+      <button class="btn btn-sj btn-lg w-100">{% t "Login" %}</button>
+    </form>
+    <hr>
+    <p class="mb-1 small">{% t "New donor?" %} <a href="{% url 'core:register' %}">{% t "Register as Donor" %}</a></p>
+    <p class="mb-0 small">{% t "Need blood?" %} <a href="{% url 'core:signup' %}">{% t "Create a receiver account" %}</a></p>
+  </div>
+</div>
+{% endblock %}

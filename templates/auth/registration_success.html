@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Registration Complete" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center gap-3 flex-wrap">
+    <div>
+      <h2 class="mb-1">{% t "Registration Complete" %}</h2>
+      <p class="sj-lead mb-0">{% t "Details matched" %}</p>
+    </div>
+    <img src="{% static 'images/church-hero.jpg' %}" alt="" class="page-head-church d-none d-sm-block">
+  </div>
+</div>
+
+<div class="container pb-5" style="max-width:680px">
+  <div class="sj-card sj-card-body p-4">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <span class="badge-avail fs-6"><i class="bi bi-check-circle-fill"></i> {% t "Details matched" %}</span>
+      {% if donor.verification_checked_at %}
+        <span class="small text-muted">{{ donor.verification_checked_at|date:"d M Y, H:i" }}</span>
+      {% endif %}
+    </div>
+
+    <div class="p-3 rounded-4 bg-grey mb-3">
+      <div class="small text-muted">{% t "Registration ID" %}</div>
+      <div class="fs-4 fw-bold text-danger">{{ donor.registration_code }}</div>
+    </div>
+
+    <p class="small text-muted mb-3">
+      <i class="bi bi-info-circle"></i> {% t "Automated name and date-of-birth matching checks document readability only; it is not government verification and does not confirm medical eligibility to donate." %}
+    </p>
+
+    <div class="p-3 rounded-4 border mb-3 small">
+      <div class="fw-semibold mb-1"><i class="bi bi-laptop"></i> {% t "Same-device recognition" %}</div>
+      <p class="text-muted mb-2">{% t "This browser holds a secure HttpOnly cookie to recognise your registration without creating extra accounts. On a shared device, anyone using the same browser could inherit this recognition until you revoke it." %}</p>
+      <p class="text-muted mb-2">{% t "If you clear your browser cookies or change devices, use Login with your mobile number and password to restore access." %}</p>
+      <form method="post" action="{% url 'core:revoke_device' %}" class="d-inline">
+        {% csrf_token %}
+        <button class="btn btn-outline-danger btn-sm" type="submit">{% t "Revoke recognition on this device" %}</button>
+      </form>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'core:donor_dashboard' %}" class="btn btn-sj">{% t "Go to Donor Dashboard" %}</a>
+      <a href="{% url 'core:donor_directory' %}" class="btn btn-outline-sj">{% t "Find a Donor" %}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% load sj %}
+{# Client-side preview + friendly pre-checks. The SERVER repeats every check; this is convenience only. #}
+<script>
+(function () {
+  var MSG_TYPE = "{% tjs 'Unsupported file type. Please choose one of the allowed formats.' %}";
+  var MSG_SIZE = "{% tjs 'File is too large. Please choose a smaller file.' %}";
+
+  function setup(input) {
+    var id = input.id;
+    var msg = document.getElementById(id + '_msg');
+    var isPhoto = input.getAttribute('data-upload') === 'photo';
+    var allowed = input.getAttribute('data-exts').split(',');
+    var max = parseInt(input.getAttribute('data-max-bytes'), 10);
+    var img = document.getElementById(id + '_preview');
+    var dflt = document.getElementById(id + '_default');
+    var wrap = document.getElementById(id + '_preview_wrap');
+    var nameEl = document.getElementById(id + '_name');
+    var startSrc = img ? img.getAttribute('src') : null;
+    var blobUrl = null;
+
+    function restore() {
+      if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+      if (isPhoto) {
+        if (startSrc) { img.src = startSrc; img.classList.remove('d-none'); if (dflt) dflt.classList.add('d-none'); }
+        else { img.removeAttribute('src'); img.classList.add('d-none'); if (dflt) dflt.classList.remove('d-none'); }
+      } else if (wrap) {
+        wrap.classList.add('d-none'); img.classList.add('d-none'); nameEl.textContent = '';
+      }
+    }
+    function fail(text) { msg.textContent = text; input.value = ''; restore(); }
+
+    input.addEventListener('change', function () {
+      msg.textContent = '';
+      var f = input.files && input.files[0];
+      if (!f) { restore(); return; }
+      var ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (allowed.indexOf(ext) < 0) { fail(MSG_TYPE); return; }
+      if (f.size > max) { fail(MSG_SIZE); return; }
+      var isImage = f.type.indexOf('image/') === 0;
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      if (isPhoto) {
+        blobUrl = URL.createObjectURL(f);
+        img.src = blobUrl; img.classList.remove('d-none'); if (dflt) dflt.classList.add('d-none');
+      } else if (wrap) {
+        wrap.classList.remove('d-none');
+        nameEl.textContent = f.name;
+        if (isImage) { blobUrl = URL.createObjectURL(f); img.src = blobUrl; img.classList.remove('d-none'); }
+        else { img.classList.add('d-none'); }
+      }
+    });
+  }
+  document.querySelectorAll('input[data-upload]').forEach(setup);
+})();
+</script>

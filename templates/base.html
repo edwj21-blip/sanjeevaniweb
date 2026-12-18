@@ -1,0 +1,255 @@
+{% load static sj %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#c62828">
+  <title>{% block title %}SANJEEVANI – {% t "Blood Donation Network" %}{% endblock %}</title>
+  <meta name="description" content="{% t 'A trusted platform to connect blood donors with people in need.' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/favicon-180.png' %}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sj-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand py-1 d-flex align-items-center sj-brand-with-emblem" href="{% url 'core:home' %}" aria-label="SANJEEVANI Blood Donation Network">
+      <img src="{% static 'images/logo-emblem.png' %}" alt="Yuvadeepthi SMYM Mariyapuram Unit emblem" class="sj-logo-emblem" width="44" height="44">
+      <span class="sj-brand-sep" aria-hidden="true"></span>
+      <img src="{% static 'images/sanjeevani-logo.png' %}" alt="SANJEEVANI – Blood Donation Network" class="sj-logo-img">
+    </a>
+    <span class="sj-brand-divider d-none d-lg-inline-block"></span>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto gap-lg-1 mt-2 mt-lg-0">
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">
+            <i class="bi bi-house-door-fill"></i> {% t "Home" %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'core:register' %}">
+            <i class="bi bi-person-plus-fill"></i> {% t "Register as Donor" %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'donor_directory' or request.resolver_match.url_name == 'find_blood' %}active{% endif %}" href="{% url 'core:donor_directory' %}">
+            <i class="bi bi-search"></i> {% t "Find a Donor" %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'core:about' %}">
+            <i class="bi bi-info-circle-fill"></i> {% t "About Us" %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'core:contact' %}">
+            <i class="bi bi-envelope-fill"></i> {% t "Contact" %}
+          </a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 flex-wrap mt-2 mt-lg-0">
+        <form method="post" action="{% url 'core:set_language' %}" class="lang-switch js-lang-form" role="group" aria-label="Language">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" name="language" value="en" class="lang-btn {% if LANGUAGE_CODE != 'ml' %}active{% endif %}">English</button>
+          <span class="lang-sep" aria-hidden="true">|</span>
+          <button type="submit" name="language" value="ml" class="lang-btn {% if LANGUAGE_CODE == 'ml' %}active{% endif %}">മലയാളം</button>
+        </form>
+        {% if user.is_authenticated %}
+          <a href="{% url 'core:notifications' %}" class="btn btn-outline-secondary btn-sm position-relative" aria-label="{% t 'Notifications' %}">
+            <i class="bi bi-bell-fill"></i>
+            <span id="notifBadge" class="badge rounded-pill bg-danger {% if not unread_notifications %}d-none{% endif %}">{{ unread_notifications }}</span>
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-sj btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username|truncatechars:14 }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% if my_donor %}
+              <li><a class="dropdown-item" href="{% url 'core:donor_dashboard' %}">{% t "Donor Dashboard" %}</a></li>
+              <li><a class="dropdown-item" href="{% url 'core:donation_update' %}">{% t "Update Donation Details" %}</a></li>
+              <li><a class="dropdown-item" href="{% url 'core:notification_settings' %}">{% t "Notification Settings" %}</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{% url 'core:receiver_dashboard' %}">{% t "Call History & Requests" %}</a></li>
+              {% if user.is_staff %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'core:admin_dashboard' %}">{% t "Admin Dashboard" %}</a></li>
+              <li><a class="dropdown-item" href="/admin/">{% t "Admin Panel" %}</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{% url 'core:logout' %}">{% t "Logout" %}</a></li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{% url 'core:login' %}" class="btn btn-sj btn-sm"><i class="bi bi-person-fill"></i> {% t "Login" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-3">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+    {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<div class="sj-footer-red-strip">
+  <div class="container">
+    <div class="row align-items-center g-2 text-center text-md-start">
+      <div class="col-md-7">
+        <span class="fw-bold">SANJEEVANI – {% t "BLOOD DONATION NETWORK" %}</span>
+        <span class="mx-2 opacity-75">·</span>
+        <span class="ml fw-semibold">ജീവൻ രക്ഷിക്കാം, പ്രതീക്ഷ പകരാം.</span>
+      </div>
+      <div class="col-md-5 text-md-end small fst-italic">
+        {% t "Every Drop Matters. Every Life Counts." %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="sj-footer">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-5">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="bg-white rounded-3 p-1 px-2 d-inline-block">
+            <img src="{% static 'images/sanjeevani-logo.png' %}" alt="SANJEEVANI" style="height:36px;width:auto;">
+          </div>
+          <img src="{% static 'images/logo-emblem.png' %}" alt="Yuvadeepthi SMYM Mariyapuram Unit emblem" class="sj-logo-emblem-footer" width="34" height="34">
+          <div>
+            <div class="fw-bold text-white">SANJEEVANI</div>
+            <div class="small ml">ജീവൻ രക്ഷിക്കാം, പ്രതീക്ഷ പകരാം.</div>
+          </div>
+        </div>
+        <p class="small mb-0 opacity-75">{% t "A trusted platform to connect blood donors with people in need." %}</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h6>{% t "Quick Links" %}</h6>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-1"><a href="{% url 'core:donor_directory' %}">{% t "Find a Donor" %}</a></li>
+          <li class="mb-1"><a href="{% url 'core:register' %}">{% t "Register as Donor" %}</a></li>
+          <li class="mb-1"><a href="{% url 'core:about' %}">{% t "About Us" %}</a></li>
+          <li><a href="{% url 'core:contact' %}">{% t "Contact" %}</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <h6>{% t "Contact" %}</h6>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-1"><i class="bi bi-telephone"></i> <a href="tel:+919876543210">+91 98765 43210</a></li>
+          <li class="mb-1"><i class="bi bi-envelope"></i> <a href="mailto:info@sanjeevani.kerala">info@sanjeevani.kerala</a></li>
+          <li><a href="{% url 'core:privacy' %}">{% t "Privacy Policy" %}</a> · <a href="{% url 'core:terms' %}">{% t "Terms of Use" %}</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <p class="small mb-0 opacity-75">© SANJEEVANI – {% t "BLOOD DONATION NETWORK" %}. {% t "All rights reserved." %}</p>
+  </div>
+</footer>
+
+{% if user.is_authenticated %}
+<!-- Receiver: Record one of the 5 call outcomes -->
+<div class="modal fade" id="callConfirmModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-body p-4">
+      <div class="text-center">
+        <i class="bi bi-telephone-outbound fs-1 text-danger"></i>
+        <h5 class="mt-2 mb-1">{% t "Record Call Outcome" %}</h5>
+        <p class="fw-bold mb-1" id="callConfirmName"></p>
+        <p class="small text-muted mb-3">{% t "Select the result of your phone call. Only 'Donor verbally agreed' sends a confirmation request to the donor." %}</p>
+      </div>
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-sj-green btn-lg js-call-outcome" data-outcome="verbally_agreed">
+          <i class="bi bi-check-circle-fill"></i> {% t "Donor verbally agreed" %}
+        </button>
+        <button type="button" class="btn btn-outline-danger js-call-outcome" data-outcome="declined">
+          <i class="bi bi-x-circle"></i> {% t "Donor declined" %}
+        </button>
+        <button type="button" class="btn btn-outline-secondary js-call-outcome" data-outcome="no_answer">
+          <i class="bi bi-telephone-x"></i> {% t "No answer" %}
+        </button>
+        <button type="button" class="btn btn-outline-primary js-call-outcome" data-outcome="call_later">
+          <i class="bi bi-clock"></i> {% t "Call Later" %}
+        </button>
+        <button type="button" class="btn btn-outline-secondary js-call-outcome" data-outcome="not_connected">
+          <i class="bi bi-slash-circle"></i> {% t "Call Not Connected" %}
+        </button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- Donor: incoming confirmation request -->
+<div class="modal fade" id="donorRequestModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-body text-center p-4">
+      <i class="bi bi-droplet-half fs-1 text-danger"></i>
+      <h4 class="mt-2">{% t "Blood Donation Request" %}</h4>
+      <p class="small text-muted mb-2" id="donorRequestMeta"></p>
+      <p>{% t "Someone has contacted you regarding blood donation. Please confirm your willingness below." %}</p>
+      <div class="alert alert-warning d-none" id="donorUnavailNote">{% t "You are currently unavailable, so you cannot accept this request." %}</div>
+      <div class="d-grid gap-2">
+        <button class="btn btn-sj-green btn-lg" id="donorAccept">{% t "YES – I am willing to donate" %}</button>
+        <button class="btn btn-outline-danger btn-lg" id="donorDecline">{% t "NO – I am unavailable" %}</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- Receiver: donor answered -->
+<div class="modal fade" id="receiverResultModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-body text-center p-4" id="receiverResultBody"></div>
+  </div></div>
+</div>
+{% endif %}
+
+<script>
+window.SJ = {
+  authenticated: {% if user.is_authenticated %}true{% else %}false{% endif %},
+  lang: "{{ LANGUAGE_CODE|default:'en' }}",
+  urls: { poll: "{% url 'core:api_poll' %}" },
+  i18n: {
+    donorConfirmed: "{% tjs 'DONOR CONFIRMED!' %}",
+    donorConfirmedMsg: "{% tjs 'The donor is willing to donate blood. Your request has been confirmed.' %}",
+    donorDeclinedMsg: "{% tjs 'Sorry, this donor is currently unavailable.' %}",
+    selectHospital: "{% tjs 'Select Hospital & Share Location' %}",
+    ok: "{% tjs 'OK' %}",
+    bloodGroup: "{% tjs 'Blood Group' %}",
+    mobile: "{% tjs 'Mobile Number' %}",
+    locality: "{% tjs 'Locality' %}",
+    status: "{% tjs 'Status' %}",
+    confirmedStatus: "{% tjs 'Donor Confirmed' %}",
+    errorGeneric: "{% tjs 'Something went wrong. Please try again.' %}",
+    requestExists: "{% tjs 'A request has already been sent to this donor. Please wait for their response.' %}",
+    age: "{% tjs 'Age' %}",
+    under18: "{% tjs 'You must be at least 18 years old to register as a blood donor.' %}",
+    estEligiblePrefix: "{% tjs 'Estimated next eligible date (3 months): ' %}",
+    pushUnsupported: "{% tjs 'Push notifications are not supported in this browser.' %}",
+    pushDenied: "{% tjs 'Notification permission was not granted.' %}",
+    pushOn: "{% tjs 'Browser notifications are enabled.' %}",
+    pushOff: "{% tjs 'Browser notifications are turned off.' %}"
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

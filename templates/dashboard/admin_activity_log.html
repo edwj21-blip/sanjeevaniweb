@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static sj %}
+{% block title %}{% t "Activity Log" %} – SANJEEVANI{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <h2 class="mb-1">{% t "Activity Log" %}</h2>
+      <p class="sj-lead mb-0">{% t "Read-only system audit trail with sensitive numbers and paths masked." %}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-sj btn-sm" href="{% url 'core:admin_dashboard' %}"><i class="bi bi-arrow-left"></i> {% t "Admin Dashboard" %}</a>
+      <form method="post" action="{% url 'core:admin_logout' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right"></i> {% t "Admin Logout" %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <form method="get" class="sj-card sj-card-body mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-md-3">
+        <label class="form-label small">{% t "From Date" %}</label>
+        <input type="date" name="from_date" value="{{ from_date }}" class="form-control">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small">{% t "To Date" %}</label>
+        <input type="date" name="to_date" value="{{ to_date }}" class="form-control">
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label small">{% t "Action" %}</label>
+        <select name="action" class="form-select">
+          <option value="">{% t "All" %}</option>
+          {% for act in action_choices %}
+          <option value="{{ act }}" {% if action_filter == act %}selected{% endif %}>{{ act }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button class="btn btn-sj flex-fill" type="submit">{% t "Filter" %}</button>
+        <a href="{% url 'core:admin_activity_log' %}" class="btn btn-outline-secondary" aria-label="{% t 'Reset' %}"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <div class="sj-card table-responsive">
+    <table class="table table-sm mb-0 align-middle small">
+      <thead class="table-light">
+        <tr>
+          <th>{% t "Date" %}</th>
+          <th>{% t "User Type" %}</th>
+          <th>{% t "User" %}</th>
+          <th>{% t "Action" %}</th>
+          <th>{% t "Result" %}</th>
+          <th>{% t "Details" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="text-muted text-nowrap">{{ r.created_at|date:"d M Y H:i" }}</td>
+          <td><span class="badge bg-light text-dark border">{{ r.user_type|tr }}</span></td>
+          <td>{{ r.user_display }}</td>
+          <td><code>{{ r.action }}</code></td>
+          <td>
+            {% if r.result == 'Failed' %}
+              <span class="badge bg-danger-subtle text-danger">{{ r.result|tr }}</span>
+            {% elif r.result == 'Locked' %}
+              <span class="badge bg-warning text-dark">{{ r.result|tr }}</span>
+            {% else %}
+              <span class="badge bg-success-subtle text-success">{{ r.result|tr }}</span>
+            {% endif %}
+          </td>
+          <td>{{ r.details|truncatechars:120 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">{% t "No activity records match your filter." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4"><ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">«</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">»</a></li>
+    {% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock %}
