@@ -1,0 +1,23 @@
+SANJEEVANI DEPLOYMENT PATCH NOTES
+
+This package is a cleaned copy of the supplied project. It excludes the uploaded .env file,
+Windows virtual environment, Python bytecode/cache folders, and local database files.
+
+Low-risk Render mitigation applied:
+- Gunicorn workers changed from 2 to 1 to avoid loading two independent OCR/ONNX model copies
+  in the 512 MB Render Free instance.
+- Gunicorn timeout changed from 60 to 120 seconds to allow slower document verification.
+
+No Django registration rules, OCR matching rules, database models/migrations, website templates,
+static images, Supabase project identifiers, or existing Supabase data were intentionally changed.
+No Supabase migrations or database operations were run while preparing this archive.
+
+IMPORTANT BEFORE DEPLOYMENT:
+1. The original uploaded .env contained populated database and Supabase credentials. Rotate the
+   database password, Supabase service-role key, and Django SECRET_KEY before using this package.
+2. Set the new values in Render Dashboard > Sanjeevani service > Environment. Never commit .env.
+3. Keep the existing Supabase project and storage bucket. Do not run destructive SQL or create a
+   replacement database.
+4. This is a mitigation, not proof the 502 is fixed. Re-test registration and inspect logs.
+5. The app still performs OCR synchronously. If timeouts continue, move OCR to a background job
+   or use a larger suitable hosting instance; do not disable identity/age verification to hide errors.
